@@ -87,10 +87,10 @@ class Store:
 class Zoo:
     def __init__(self):
         self.animals = [
-            {"name": "Leo the Lion", "species": "Lion", "health": 40, "injury": "Deep gashes from rocks"},
+            {"name": "Zane the Zebra", "species": "Zebra", "health": 60, "injury": "High fever"},
             {"name": "Ellie the Elephant", "species": "Elephant", "health": 50, "injury": "Broken leg"},
             {"name": "Tweety the Bird", "species": "Bird", "health": 30, "injury": "Broken wings"},
-            {"name": "Zane the Zebra", "species": "Zebra", "health": 60, "injury": "High fever"},
+            {"name": "Leo the Lion", "species": "Lion", "health": 40, "injury": "Deep gashes from rocks"},
         ]
         self.current_animal_idx = 0
 
@@ -142,6 +142,46 @@ class Minigame:
         }
 
     def play_healing_game(self, player, animal):
+        """Route to appropriate minigame based on animal"""
+        if animal['species'] == "Lion":
+            return self.play_strength_challenge(player, animal)
+        elif animal['species'] == "Elephant":
+            return self.play_memory_game(player, animal)
+        elif animal['species'] == "Bird":
+            return self.play_typing_game(player, animal)
+        elif animal['species'] == "Zebra":
+            return self.play_rhythm_game(player, animal)
+        else:
+            return self.play_typing_game(player, animal)
+
+    def show_celebration(self, animal):
+        """Display a celebration screen after completing a minigame"""
+        import time
+        
+        celebration_messages = [
+            f"🌟 Amazing! You saved {animal['name']}! 🌟",
+            f"✨ Incredible work, Doctor! {animal['name']} is healthy again! ✨",
+            f"🎊 You're a true healer! {animal['name']} is overjoyed! 🎊",
+            f"🏆 Victory! {animal['name']} owes you their life! 🏆",
+            f"💫 Fantastic job! {animal['name']} thanks you from the bottom of their heart! 💫",
+        ]
+        
+        import random
+        message = random.choice(celebration_messages)
+        
+        print("\n" + "🎪" * 30)
+        time.sleep(0.5)
+        print(message)
+        time.sleep(0.5)
+        print("🎪" * 30)
+        print("\nThe animal glows with healing energy!")
+        print(f"{animal['name']} springs back to life with full vitality!")
+        print("\n" + "="*60 + "\n")
+        input("Press Enter to continue to the next patient...")
+
+
+    def play_typing_game(self, player, animal):
+        """Tweety the Bird: Speed Typing Minigame"""
         import time
         import random
         
@@ -149,7 +189,17 @@ class Minigame:
         words = self.character_words.get(player.name, self.character_words["Dr. Panda"])["words"]
         
         print("\n" + "="*60)
-        print("⚡ SPEED TYPING MINIGAME ⚡")
+        print("⚡ SPEED TYPING MINIGAME - TWEETY THE BIRD ⚡")
+        print("="*60)
+        print("""
+              ,
+             /|\\
+            / | \\
+              | |
+             /   \\
+            |     |
+            |_____|
+        """)
         print("="*60)
         print(f"\nPatient: {animal['name']} the {animal['species']}")
         print(f"Injury: {animal['injury']}")
@@ -165,7 +215,7 @@ class Minigame:
         
         words_typed = 0
         mistakes = 0
-        time_limit = 5 + (player.health - 100) / 50  # More health = more time per word
+        time_limit = 5 + (player.health - 100) / 20  # More health (harder difficulty) = significantly more time per word
         
         while animal["health"] < 100:
             word = random.choice(words)
@@ -212,6 +262,322 @@ class Minigame:
         print(f"Mistakes: {mistakes}")
         print(f"Total points earned: {words_typed * 10}")
         print("="*60)
+        self.show_celebration(animal)
+        return True
+
+    def play_strength_challenge(self, player, animal):
+        """Leo the Lion: Quick Math Challenge - Solve problems under pressure"""
+        import random
+        
+        print("\n" + "="*60)
+        print("🧮 QUICK MATH CHALLENGE - LEO THE LION 🧮")
+        print("="*60)
+        print("""
+             /\\___/\\
+           ( o o )
+           (  =^= )
+           (         )
+          (   \\___/    )
+         (_/         \\_)
+        """)
+        print("="*60)
+        print(f"\nPatient: {animal['name']} the {animal['species']}")
+        print(f"Injury: {animal['injury']}")
+        print(f"Current Health: {animal['health']}/100")
+        print(f"Your Doctor Health: {player.health}/100")
+        print("\n" + "="*60)
+        print("Leo is testing your intellect with quick math problems!")
+        print("Solve the problems correctly and quickly to prove yourself!")
+        print("Each correct answer increases health by 12.")
+        print("Each wrong answer decreases health by 20.")
+        print("="*60)
+        
+        input("\nPress Enter to start...")
+        
+        problems_solved = 0
+        mistakes = 0
+        
+        while animal["health"] < 100:
+            # Generate random math problem
+            num1 = random.randint(5, 50)
+            num2 = random.randint(2, 20)
+            operation = random.choice(['+', '-', '*', '//'])
+            
+            if operation == '+':
+                answer = num1 + num2
+                problem = f"{num1} + {num2}"
+            elif operation == '-':
+                answer = num1 - num2
+                problem = f"{num1} - {num2}"
+            elif operation == '*':
+                answer = num1 * num2
+                problem = f"{num1} * {num2}"
+            else:  # Division - ensure divisible
+                answer = random.randint(2, 12)  # Answer between 2-12
+                num1 = answer * num2  # Make sure num1 is divisible by num2
+                problem = f"{num1} / {num2}"
+            
+            print(f"\n🧠 Problem: {problem} = ?")
+            print(f"   Animal Health: {animal['health']}/100")
+            
+            try:
+                user_answer = int(input("   Your answer: "))
+                
+                if user_answer == answer:
+                    print(f"✓ Correct! Leo is impressed by your intellect!")
+                    animal["health"] = min(100, animal["health"] + 12)
+                    player.add_score(12)
+                    problems_solved += 1
+                    
+                    if animal["health"] >= 100:
+                        break
+                else:
+                    print(f"✗ Wrong! The answer was {answer}")
+                    animal["health"] = max(0, animal["health"] - 20)
+                    mistakes += 1
+                    
+                    if random.random() < 0.05:
+                        print(f"\n⚠️ {animal['name']} is angered by your foolishness!")
+                        player.take_damage(player.health)
+                        print(f"💀 You were defeated by {animal['name']}!")
+                        return False
+                    
+                    if mistakes >= 4:
+                        print(f"\n❌ You've made too many mistakes! Game Over!")
+                        return False
+            except ValueError:
+                print(f"✗ Invalid input! Please enter a number.")
+                mistakes += 1
+                if mistakes >= 4:
+                    print(f"\n❌ You've made too many mistakes! Game Over!")
+                    return False
+            
+            if animal["health"] <= 0:
+                print(f"\n❌ Oh no! {animal['name']} fainted from the injury!")
+                player.take_damage(20)
+                print(f"You lost 20 health from the emotional trauma. Current health: {player.health}")
+                return False
+        
+        print("\n" + "="*60)
+        print(f"🎉 SUCCESS! {animal['name']} is fully healed!")
+        print(f"Problems solved: {problems_solved}")
+        print(f"Total points earned: {problems_solved * 12}")
+        print("="*60)
+        self.show_celebration(animal)
+        return True
+
+    def play_memory_game(self, player, animal):
+        """Ellie the Elephant: Memory Game - Recall sequences"""
+        import random
+        import time
+        
+        print("\n" + "="*60)
+        print("🧠 MEMORY CHALLENGE - ELLIE THE ELEPHANT 🧠")
+        print("="*60)
+        print("""
+          .-''''''-.
+         /  o  o    \\
+        |      >      |
+        |   \\_____/   |
+         \\    ~W~    /
+          \\____~~~__/
+             |  |
+             |  |
+        """)
+        print("="*60)
+        print(f"\nPatient: {animal['name']} the {animal['species']}")
+        print(f"Injury: {animal['injury']}")
+        print(f"Current Health: {animal['health']}/100")
+        print(f"Your Doctor Health: {player.health}/100")
+        print("\n" + "="*60)
+        print("Recall and reproduce the memory sequences!")
+        print("Watch the pattern, then type the sequence of colors.")
+        print("Each correct sequence increases health by 12.")
+        print("Each mistake decreases health by 18.")
+        print("="*60)
+        
+        input("\nPress Enter to start...")
+        
+        colors = ["RED", "BLUE", "GREEN", "YELLOW", "PURPLE"]
+        sequence = []
+        sequences_correct = 0
+        mistakes = 0
+        
+        while animal["health"] < 100:
+            # Add new color to sequence
+            sequence.append(random.choice(colors))
+            
+            print(f"\n📝 Remember this sequence ({len(sequence)} colors):")
+            for i, color in enumerate(sequence, 1):
+                time.sleep(0.5)
+                print(f"  {i}. {color}")
+            
+            print(f"\n   Animal Health: {animal['health']}/100")
+            print("Type the sequence back (space-separated, e.g., 'RED BLUE GREEN'):")
+            
+            user_input = input("Your answer: ").strip().upper()
+            user_sequence = user_input.split()
+            
+            if user_sequence == sequence:
+                print(f"✓ Perfect memory! Ellie is impressed!")
+                animal["health"] = min(100, animal["health"] + 12)
+                player.add_score(12)
+                sequences_correct += 1
+            else:
+                print(f"✗ Incorrect! The sequence was: {' '.join(sequence)}")
+                animal["health"] = max(0, animal["health"] - 18)
+                mistakes += 1
+                sequence = []  # Reset sequence on mistake
+                
+                if random.random() < 0.06:
+                    print(f"\n⚠️ {animal['name']} is confused and attacks!")
+                    player.take_damage(player.health)
+                    print(f"💀 You were defeated by {animal['name']}!")
+                    return False
+                
+                if mistakes >= 4:
+                    print(f"\n❌ You've made too many mistakes! Game Over!")
+                    return False
+            
+            if animal["health"] <= 0:
+                print(f"\n❌ Oh no! {animal['name']} fainted from the injury!")
+                player.take_damage(20)
+                print(f"You lost 20 health from the emotional trauma. Current health: {player.health}")
+                return False
+        
+        print("\n" + "="*60)
+        print(f"🎉 SUCCESS! {animal['name']} is fully healed!")
+        print(f"Sequences recalled: {sequences_correct}")
+        print(f"Total points earned: {sequences_correct * 12}")
+        print("="*60)
+        self.show_celebration(animal)
+        return True
+
+    def play_rhythm_game(self, player, animal):
+        """Zane the Zebra: Quick Decision Game - Choose the correct answer fast"""
+        import random
+        
+        print("\n" + "="*60)
+        print("⚡ QUICK DECISION GAME - ZANE THE ZEBRA ⚡")
+        print("="*60)
+        print("""
+            |\\ /|
+            ) ^ (
+           =\\   /=
+             )==(
+            /     \\
+            |     |
+           /|     |\\
+          ~ | ~ ~ ~ ~
+        """)
+        print("="*60)
+        print(f"\nPatient: {animal['name']} the {animal['species']}")
+        print(f"Injury: {animal['injury']}")
+        print(f"Current Health: {animal['health']}/100")
+        print(f"Your Doctor Health: {player.health}/100")
+        print("\n" + "="*60)
+        print("Zane is testing your instincts with rapid-fire choices!")
+        print("Pick the correct answer from multiple options quickly.")
+        print("Each correct choice increases health by 10.")
+        print("Each wrong choice decreases health by 15.")
+        print("="*60)
+        
+        input("\nPress Enter to start...")
+        
+        correct_answers = 0
+        mistakes = 0
+        
+        # Question bank with multiple choice options
+        questions = [
+            {"q": "What is 7 + 5?", "options": ["11", "12", "13"], "answer": "12"},
+            {"q": "Which animal is fastest?", "options": ["Zebra", "Elephant", "Bird"], "answer": "Zebra"},
+            {"q": "What is the capital of France?", "options": ["London", "Paris", "Berlin"], "answer": "Paris"},
+            {"q": "2 * 8 = ?", "options": ["14", "16", "18"], "answer": "16"},
+            {"q": "What color are zebra stripes?", "options": ["Black and White", "Brown and White", "Gray and Black"], "answer": "Black and White"},
+            {"q": "Largest planet?", "options": ["Saturn", "Jupiter", "Neptune"], "answer": "Jupiter"},
+            {"q": "9 - 4 = ?", "options": ["4", "5", "6"], "answer": "5"},
+            {"q": "Who is the fastest land animal?", "options": ["Lion", "Cheetah", "Zebra"], "answer": "Cheetah"},
+            {"q": "3 * 6 = ?", "options": ["17", "18", "19"], "answer": "18"},
+            {"q": "What is 20 / 4?", "options": ["4", "5", "6"], "answer": "5"},
+        ]
+        
+        used_questions = []
+        available_questions = questions.copy()
+        
+        while animal["health"] < 100:
+            # Reset available questions if we've used them all
+            if not available_questions:
+                available_questions = questions.copy()
+            
+            question_data = random.choice(available_questions)
+            available_questions.remove(question_data)
+            
+            question = question_data["q"]
+            options = question_data["options"]
+            correct_answer = question_data["answer"]
+            
+            # Shuffle options
+            shuffled_options = options.copy()
+            random.shuffle(shuffled_options)
+            
+            print(f"\n🤔 Question: {question}")
+            print(f"   Animal Health: {animal['health']}/100")
+            for idx, option in enumerate(shuffled_options, 1):
+                print(f"   {idx}. {option}")
+            
+            try:
+                user_choice = input("   Choose (1-3): ").strip()
+                
+                if user_choice in ["1", "2", "3"]:
+                    selected_option = shuffled_options[int(user_choice) - 1]
+                    
+                    if selected_option == correct_answer:
+                        print(f"✓ Correct! Zane is impressed by your quick thinking!")
+                        animal["health"] = min(100, animal["health"] + 10)
+                        player.add_score(10)
+                        correct_answers += 1
+                        
+                        if animal["health"] >= 100:
+                            break
+                    else:
+                        print(f"✗ Wrong! The correct answer was '{correct_answer}'")
+                        animal["health"] = max(0, animal["health"] - 15)
+                        mistakes += 1
+                        
+                        if random.random() < 0.05:
+                            print(f"\n⚠️ {animal['name']} is frustrated by your mistakes!")
+                            player.take_damage(player.health)
+                            print(f"💀 You were defeated by {animal['name']}!")
+                            return False
+                        
+                        if mistakes >= 4:
+                            print(f"\n❌ You've made too many mistakes! Game Over!")
+                            return False
+                else:
+                    print(f"✗ Invalid choice! Please enter 1, 2, or 3.")
+                    mistakes += 1
+                    if mistakes >= 4:
+                        print(f"\n❌ You've made too many mistakes! Game Over!")
+                        return False
+            except ValueError:
+                print(f"✗ Invalid input! Please enter 1, 2, or 3.")
+                mistakes += 1
+                if mistakes >= 4:
+                    print(f"\n❌ You've made too many mistakes! Game Over!")
+                    return False
+            
+            if animal["health"] <= 0:
+                print(f"\n❌ Oh no! {animal['name']} fainted from the injury!")
+                player.take_damage(20)
+                print(f"You lost 20 health from the emotional trauma. Current health: {player.health}")
+                return False
+        
+        print("\n" + "="*60)
+        print(f"🎉 SUCCESS! {animal['name']} is fully healed!")
+        print(f"Correct answers: {correct_answers}")
+        print(f"Total points earned: {correct_answers * 10}")
+        print("="*60)
+        self.show_celebration(animal)
         return True
 
 
